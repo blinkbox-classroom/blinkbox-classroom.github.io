@@ -2,7 +2,7 @@
 
 A fictional shop for a classroom activity about deceptive design.
 
-Open the classroom website: https://pooriya-jamie.github.io/blinkbox/
+Open the classroom website: https://blinkbox-classroom.github.io/
 
 The small **Answer key** button at the bottom opens the instructor highlights. All shopping interactions are simulated. No real orders, payments, accounts, or email addresses are collected.
 
