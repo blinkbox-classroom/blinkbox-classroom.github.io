@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A fictional storefront for a classroom hunt about deceptive design.">
+  <title>BlinkBox | Classroom Pattern Hunt</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #16243a;
+      --muted: #526078;
+      --paper: #f8f7f3;
+      --white: #fff;
+      --line: #d7dce4;
+      --lime: #ddfa65;
+      --lime-shadow: #b2cd42;
+      --violet: #e5e2ff;
+      --orange: #fbe2bf;
+      --navy: #202951;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 5.5rem; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 system-ui, "Segoe UI", sans-serif; }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .65; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid #7055d1; outline-offset: 4px; }
+    [hidden] { display: none !important; }
+    .wrap { width: min(1120px, calc(100% - 2.5rem)); margin-inline: auto; }
+    .simulation { padding: .45rem 1rem; color: white; background: var(--ink); text-align: center; font-size: .875rem; }
+    .site-header { position: sticky; top: 0; z-index: 4; border-bottom: 1px solid var(--line); background: var(--white); }
+    .navigation, nav { display: flex; align-items: center; gap: 1.4rem; }
+    .navigation { justify-content: space-between; min-height: 4.1rem; }
+    .brand { display: inline-flex; align-items: center; gap: .55rem; font-size: 1.55rem; font-weight: 850; letter-spacing: -.065em; text-decoration: none; }
+    .brand-mark { display: grid; width: 1.8rem; height: 1.8rem; place-items: center; border-radius: 50% 50% 50% 12%; background: var(--lime); font-size: 1rem; }
+    nav a { font-size: .875rem; font-weight: 650; text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    .button { min-height: 2.75rem; padding: .53rem .95rem; border: 1px solid var(--ink); border-radius: .65rem; color: var(--ink); background: var(--white); font-size: .9rem; font-weight: 730; }
+    .button:hover { background: #eef0f8; }
+    .primary { border-color: var(--lime); background: var(--lime); box-shadow: 0 3px 0 var(--lime-shadow); }
+    .primary:hover { border-color: #eafd9a; background: #eafd9a; }
+    .quiet { min-height: 2.75rem; width: fit-content; padding: .38rem .28rem; border: 0; color: var(--muted); background: none; text-align: left; text-decoration: underline; font-size: .875rem; }
+    .bag-count { display: inline-grid; place-items: center; min-width: 1.35rem; margin-left: .2rem; border-radius: 50px; background: var(--lime); }
+    .sale { margin-top: 1.25rem; padding: .63rem .85rem; border-radius: .55rem; background: var(--lime); text-align: center; font-size: .9rem; font-weight: 780; }
+    .countdown { display: inline-block; margin-left: .25rem; padding: .08rem .4rem; border-radius: .25rem; color: var(--lime); background: var(--ink); font-variant-numeric: tabular-nums; font-weight: 750; }
+    .product { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); align-items: stretch; gap: clamp(1.5rem, 5vw, 4rem); margin-top: 1.25rem; }
+    .art { position: relative; min-height: 390px; isolation: isolate; overflow: hidden; border-radius: 1.1rem; background: radial-gradient(ellipse at 46% 26%, #f7f0df 0%, transparent 41%), linear-gradient(143deg, #bbaef5 3%, #e6def8 51%, #ecc09f 51.2%, #ffe4be 94%); }
+    .art::before { position: absolute; inset: 0; content: ""; background-image: radial-gradient(#443d65 1px, transparent 1px); background-size: 14px 14px; opacity: .095; }
+    .lamp { position: absolute; top: 12%; bottom: 7%; left: 18%; right: 18%; }
+    .lamp-glow { position: absolute; top: 8%; left: 12%; width: 76%; height: 52%; border-radius: 50%; background: rgba(255,247,192,.78); filter: blur(21px); }
+    .shade { position: absolute; z-index: 2; top: 11%; left: 14%; width: 72%; height: 28%; border-radius: 53% 53% 12% 12% / 100% 100% 9% 9%; background: linear-gradient(105deg, #fff9e9 5%, #f5d165 57%, #ffe7a4 90%); box-shadow: inset -15px -12px 20px #72570425, 0 11px 19px #3e2c5e24; }
+    .stem { position: absolute; z-index: 1; top: 34%; left: 46%; width: 11%; height: 49%; border-radius: 1rem; background: linear-gradient(90deg, #f5f2eb, #d5cfea 58%, #a19bae); transform: rotate(12deg); transform-origin: top; }
+    .base { position: absolute; z-index: 2; bottom: 8%; left: 16%; width: 61%; height: 13%; border-radius: 50%; background: linear-gradient(180deg, #fffdf6, #b6aec6); box-shadow: 2px 20px 23px #49345c42; transform: rotate(-4deg); }
+    .art-caption { position: absolute; right: 1.1rem; bottom: 1rem; color: #513849; font-size: .875rem; }
+    .product-info { align-self: center; }
+    .product h1 { margin: .38rem 0 .5rem; max-width: 13ch; font-size: clamp(2.65rem, 5vw, 4.4rem); line-height: .93; letter-spacing: -.075em; }
+    .description { margin: .85rem 0; color: var(--muted); }
+    .price { margin: .85rem 0 .15rem; font-size: 2rem; font-weight: 850; letter-spacing: -.06em; }
+    .shipping-note { margin: 0 0 1.15rem; color: var(--muted); }
+    .option { display: flex; align-items: center; gap: .6rem; min-height: 2.9rem; font-size: .95rem; }
+    .option input { flex: 0 0 auto; width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--ink); }
+    .option b { margin-left: auto; white-space: nowrap; }
+    .protection-option { margin: .6rem 0 1rem; padding: .65rem .7rem; border: 1px solid var(--line); border-radius: .6rem; background: #fff; }
+    .delivery-options { min-inline-size: 0; margin: .8rem 0; padding: .3rem .75rem; border: 1px solid var(--line); border-radius: .6rem; }
+    .delivery-options legend { padding-inline: .25rem; font-weight: 700; }
+    .wide { width: 100%; }
+    .coupon-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem 1.25rem; margin-top: 1rem; padding: 1.05rem 1.3rem; border: 1px solid #e1bd9a; border-radius: .8rem; background: var(--orange); }
+    .coupon-card h2 { margin: 0; font-size: 1.25rem; line-height: 1.18; letter-spacing: -.035em; }
+    .coupon-card p { margin: .3rem 0 0; }
+    .guide-section { margin-top: 2.35rem; }
+    .section-title { margin: 0 0 .65rem; font-size: 1.65rem; letter-spacing: -.05em; }
+    .store-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+    .store-item { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; padding: 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--white); }
+    .store-item h3, .store-item p { margin: 0; }
+    .store-item h3 { font-size: 1.08rem; letter-spacing: -.025em; }
+    .store-item p { color: var(--muted); }
+    .store-item .button { margin-top: auto; }
+    .membership { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; margin-top: 1rem; padding: 1rem 1.15rem; border: 1px solid #d1c9e9; border-radius: .8rem; background: #f1eefb; }
+    .membership h2 { margin: 0; font-size: 1.12rem; letter-spacing: -.03em; }
+    .membership p { margin: .18rem 0 0; color: var(--muted); }
+    .findings { margin-top: 1.15rem; padding: 1.4rem; border-radius: .85rem; background: var(--navy); color: var(--white); }
+    .findings h2 { margin: 0 0 .2rem; font-size: 1.55rem; letter-spacing: -.045em; }
+    .findings p { margin: 0 0 1rem; color: #e3e5f6; }
+    footer { padding: 1.7rem 0 2.4rem; color: var(--muted); font-size: .875rem; }
+    .answer-key { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: .5rem; padding: .35rem .75rem; border: 1px solid #a0a8b6; border-radius: .45rem; color: var(--muted); background: transparent; font-size: .875rem; text-decoration: none; }
+    .answer-key:hover { color: var(--ink); background: #edf0f6; }
+    dialog { width: min(520px, calc(100% - 1.5rem)); max-height: calc(100% - 1.5rem); padding: 0; border: 1px solid var(--line); border-radius: 1rem; color: var(--ink); background: var(--white); box-shadow: 0 25px 80px #10163160; }
+    dialog::backdrop { background: #16243a96; }
+    .dialog-inner { padding: clamp(1.15rem, 5vw, 1.8rem); }
+    .dialog-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
+    .dialog-head h2 { margin: .18rem 0 .5rem; font-size: clamp(1.4rem, 5vw, 2rem); letter-spacing: -.055em; line-height: 1.08; }
+    .close { flex: 0 0 2.75rem; min-width: 2.75rem; min-height: 2.75rem; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); background: var(--white); font-size: 1.3rem; }
+    .dialog-inner p { margin: .55rem 0 1rem; color: var(--muted); }
+    .actions { display: grid; justify-items: start; gap: .55rem; margin-top: 1.15rem; }
+    .lines { margin: .65rem 0 0; }
+    .lines div { display: flex; justify-content: space-between; gap: .75rem; padding: .58rem 0; border-bottom: 1px solid var(--line); }
+    .lines dd { margin: 0; white-space: nowrap; }
+    .lines .total { border: 0; font-weight: 800; }
+    .prompt { margin: .7rem 0; padding: .65rem .75rem; border: 1px solid #d9d1e9; border-radius: .6rem; background: #f5f1ff; }
+    .prompt strong { display: block; margin-bottom: .4rem; }
+    .entry { display: block; margin: .65rem 0; font-weight: 700; }
+    textarea { display: block; width: 100%; min-height: 6rem; margin: .3rem 0 .9rem; padding: .55rem; border: 1px solid #78849a; border-radius: .55rem; color: var(--ink); background: var(--white); resize: vertical; }
+    #savedNotes { max-height: 40vh; overflow: auto; padding: .8rem; border-radius: .5rem; background: #f0efff; white-space: pre-wrap; overflow-wrap: anywhere; }
+    @media (max-width: 780px) {
+      .product { gap: 1.45rem; }
+      .art { min-height: 350px; }
+      .store-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .wrap { width: calc(100% - 1.5rem); }
+      .navigation, nav { gap: .65rem; }
+      .navigation { flex-wrap: wrap; justify-content: space-between; padding-block: .5rem; }
+      nav { width: 100%; justify-content: space-between; }
+      .product { grid-template-columns: 1fr; }
+      .art { min-height: 300px; }
+      .findings { padding: 1rem; }
+      html { scroll-padding-top: 7rem; }
+    }
+    @media (max-width: 380px) {
+      .store-grid { grid-template-columns: 1fr; }
+    }
+      .reveal-panel { margin: 1.15rem 0 1.5rem; padding: clamp(1rem, 3vw, 1.7rem); border: 1px solid #d5c7ef; border-radius: .9rem; background: #f1ebfc; }
+    .reveal-label { margin-bottom: .3rem; color: #573c87; font-size: .875rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    .reveal-panel h2 { margin: 0; font-size: clamp(1.8rem, 5vw, 3.05rem); line-height: 1.06; letter-spacing: -.06em; }
+    .reveal-panel p { margin: .5rem 0 1rem; color: #423c58; }
+    .reveal-types, .reveal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+    .reveal-types { margin-bottom: .75rem; }
+    .reveal-types .button { border-color: #a78ecb; }
+    .reveal-types [aria-pressed="true"] { border-color: #442879; color: #fff; background: #442879; }
+    .reveal-examples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
+    .reveal-examples .button { text-align: left; }
+    .reveal-note { margin: .9rem 0; padding: .8rem .95rem; border: 1px solid #cfbce9; border-left: 4px solid #6f46b0; border-radius: .55rem; color: #26183d; background: #f3eafa; }
+    .reveal-note strong { display: block; font-size: 1.08rem; }
+    .reveal-note p { margin: .27rem 0 .55rem; color: #33264a; font-size: 1rem; }
+    .reveal-actions .button { border-color: #7854ad; color: #362062; background: #fff; }
+    .reveal-actions .button:hover { background: #f9f3ff; }
+    .reveal-actions .quiet { color: #4c3277; }
+    [data-reveal-highlight] { outline: 3px solid #7548b5; outline-offset: 3px; box-shadow: 0 0 0 7px #7548b522; }
+    .countdown[data-reveal-highlight] { outline-offset: 2px; }
+    @media (max-width: 600px) {
+      .reveal-examples { grid-template-columns: 1fr; }
+      .navigation nav { column-gap: .4rem; }
+      .reveal-note { padding: .65rem .75rem; }
+    }
+  </style>
+</head>
+<body id="top">
+  <div class="simulation">Classroom simulation · No real purchases, accounts, or tracking</div>
+  <header class="site-header">
+    <div class="wrap navigation">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">✦</span>BlinkBox</a>
+      <nav aria-label="Store">
+        <a href="#more">Shop extras</a>
+        <a href="#findings">My findings</a>
+        <button class="button" id="openBag" type="button">Bag <span class="bag-count" id="bagCount">0</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="reveal-panel" hidden id="reveal" aria-labelledby="revealTitle">
+      <div class="reveal-label">Instructor view</div>
+      <h2 id="revealTitle">BlinkBox classroom reveal</h2>
+      <p>Choose a pattern, then an example to highlight on the shop.</p>
+      <div class="reveal-types" id="revealTypes" role="group" aria-label="Patterns"></div>
+      <div class="reveal-examples" id="revealExamples" role="group" aria-label="Examples"></div>
+    </section>
+    <div class="sale">Focus Sale ends in <span class="countdown" data-countdown="17">00:17</span></div>
+    <section class="product" aria-labelledby="productTitle">
+      <div class="art" role="img" aria-label="Illustration of the Aurora lamp in warm white">
+        <div class="lamp" aria-hidden="true"><div class="lamp-glow"></div><div class="shade"></div><div class="stem"></div><div class="base"></div></div>
+        <span class="art-caption" aria-hidden="true">Warm white</span>
+      </div>
+      <div class="product-info">
+        <h1 id="productTitle">Aurora Focus Lamp</h1>
+        <p class="description">A soft, adjustable glow for your desk with three brightness settings.</p>
+        <p class="price">$29.00</p>
+        <p class="shipping-note">Free standard delivery</p>
+        <label class="option protection-option" id="protectionOption">
+          <input type="checkbox" id="protection" checked> 2-year lamp protection <b>+$6.95</b>
+        </label>
+        <button class="button primary wide" id="addToBag" type="button">Add to bag</button>
+      </div>
+    </section>
+
+    <section class="coupon-card" aria-labelledby="couponCardTitle">
+      <div>
+        <h2 id="couponCardTitle">Get 20% off your lamp</h2>
+        <p>Coupon expires in <span class="countdown" data-countdown="23">00:23</span></p>
+      </div>
+      <button class="button" type="button" id="openCoupon">Get coupon</button>
+    </section>
+
+    <section class="guide-section" id="more" aria-labelledby="guideTitle">
+      <h2 class="section-title" id="guideTitle">Shop extras</h2>
+      <div class="store-grid">
+        <article class="store-item">
+          <h3>Warm spare bulb</h3>
+          <p>$10.00 · A replacement for the Aurora lamp.</p>
+          <button class="button" type="button" data-extra="bulb">Choose spare bulb</button>
+        </article>
+        <article class="store-item">
+          <h3>BlinkBox gift card</h3>
+          <p>$15.00 · A digital card for any BlinkBox item.</p>
+          <button class="button" type="button" data-extra="card">Choose gift card</button>
+        </article>
+      </div>
+    </section>
+
+    <section class="membership" aria-labelledby="clubTitle">
+      <div>
+        <h2 id="clubTitle">GlowClub membership</h2>
+        <p id="clubStatus">Active · Renews monthly</p>
+      </div>
+      <button class="button" type="button" id="openClub">Manage membership</button>
+    </section>
+
+    <section class="findings" id="findings" aria-labelledby="findingsTitle">
+      <h2 id="findingsTitle">My findings</h2>
+      <p>Record what you saw around the shop.</p>
+      <button class="button primary" type="button" id="openFindings">Open findings log</button>
+    </section>
+    <footer>
+      <div>Fictional shop for classroom use. Findings stay in this tab until you reload or close it.</div>
+      <button class="answer-key" type="button" id="toggleAnswerKey" aria-expanded="false" aria-controls="reveal">Answer key</button>
+    </footer>
+  </main>
+
+  <dialog id="couponDialog" aria-labelledby="couponTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head"><h2 id="couponTitle">Get 20% off your lamp</h2><button class="close" type="button" data-close aria-label="Close coupon">×</button></div>
+      <p>Apply a coupon for $5.80 off the Aurora Focus Lamp.</p>
+      <div class="actions">
+        <button class="button primary wide" type="button" data-accept-coupon>Apply coupon</button>
+        <button class="quiet" id="declineCoupon" type="button">No thanks, I’d rather overpay</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="bagDialog" aria-labelledby="bagTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head"><h2 id="bagTitle">Your bag</h2><button class="close" type="button" data-close aria-label="Close bag">×</button></div>
+      <p id="emptyBag">Your bag is empty.</p>
+      <div id="bagContents" hidden>
+        <dl class="lines">
+          <div><dt>Aurora Focus Lamp</dt><dd>$29.00</dd></div>
+          <div id="protectionLine"><dt>2-year lamp protection</dt><dd>$6.95</dd></div>
+          <div id="wrapLine" hidden><dt>Gift wrap</dt><dd>$4.00</dd></div>
+          <div id="couponLine" hidden><dt>20% lamp coupon</dt><dd>−$5.80</dd></div>
+          <div class="total"><dt>Subtotal</dt><dd id="subtotal">$39.95</dd></div>
+        </dl>
+        <div class="prompt" id="wrapPrompt">
+          <label class="option" id="giftWrapOption">
+            <input type="checkbox" id="giftWrap" checked> Add gift wrap <b>+$4.00</b>
+          </label>
+          <button class="quiet" type="button" id="declineWrap">No thanks, I’ll send a boring gift</button>
+        </div>
+        <div class="actions">
+          <button class="button primary wide" type="button" id="reviewOrder">Review order</button>
+          <button class="quiet" type="button" id="removeLamp">Remove lamp</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="checkoutDialog" aria-labelledby="checkoutTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head"><h2 id="checkoutTitle">Review your order</h2><button class="close" type="button" data-close aria-label="Close order review">×</button></div>
+      <p>Free standard delivery offer ends in <span class="countdown" data-countdown="19">00:19</span></p>
+      <fieldset class="delivery-options" id="deliveryOptions">
+        <legend>Delivery speed</legend>
+        <label class="option" id="expressOption"><input type="radio" name="delivery" value="express" checked> Express delivery <b>$5.95</b></label>
+        <label class="option"><input type="radio" name="delivery" value="standard"> Standard delivery <b>Free</b></label>
+      </fieldset>
+      <dl class="lines">
+        <div><dt>Items</dt><dd id="reviewSubtotal">$39.95</dd></div>
+        <div><dt>Delivery</dt><dd id="deliveryCost">$5.95</dd></div>
+        <div id="handlingLine"><dt>Required handling fee</dt><dd>$8.50</dd></div>
+        <div class="total"><dt>Order total</dt><dd id="orderTotal">$54.40</dd></div>
+      </dl>
+      <div class="actions">
+        <button class="button primary wide" type="button" id="finishOrder">Complete practice order</button>
+        <button class="quiet" type="button" id="backToBag">Back to bag</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="extraDialog" aria-labelledby="extraTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head"><h2 id="extraTitle"></h2><button class="close" type="button" data-close aria-label="Close extra item">×</button></div>
+      <p id="extraDescription"></p>
+      <p class="price" id="extraPrice"></p>
+      <button class="button primary wide" type="button" id="reviewExtra">Review price</button>
+    </div>
+  </dialog>
+
+  <dialog id="extraReviewDialog" aria-labelledby="extraReviewTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head"><h2 id="extraReviewTitle"></h2><button class="close" type="button" data-close aria-label="Close extra price review">×</button></div>
+      <dl class="lines">
+        <div><dt>Listed price</dt><dd id="extraListedPrice"></dd></div>
+        <div id="extraFeeLine"><dt id="extraFeeName"></dt><dd id="extraFee"></dd></div>
+        <div class="total"><dt>Total</dt><dd id="extraTotal"></dd></div>
+      </dl>
+      <div class="actions">
+        <button class="button" type="button" data-close>Back to the shop</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="clubDialog" aria-labelledby="clubDialogTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head"><h2 id="clubDialogTitle">Manage GlowClub</h2><button class="close" type="button" data-close aria-label="Close GlowClub settings">×</button></div>
+      <p>Your simulated membership renews monthly.</p>
+      <div class="actions">
+        <button class="button primary wide" type="button" data-close>Keep membership</button>
+        <button class="quiet" type="button" data-open="clubOfferDialog">Cancel membership</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="clubOfferDialog" aria-labelledby="clubOfferTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head"><h2 id="clubOfferTitle">Review your member benefits</h2><button class="close" type="button" data-close aria-label="Close GlowClub offer">×</button></div>
+      <p>Keeping GlowClub preserves your member discount.</p>
+      <div class="actions">
+        <button class="button primary wide" type="button" data-close>Keep my benefits</button>
+        <button class="quiet" type="button" data-open="clubConfirmDialog">Continue cancellation</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="clubConfirmDialog" aria-labelledby="clubConfirmTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head"><h2 id="clubConfirmTitle">Confirm cancellation</h2><button class="close" type="button" data-close aria-label="Close cancellation confirmation">×</button></div>
+      <p>Turn off automatic renewal for this simulated membership.</p>
+      <div class="actions">
+        <button class="button primary wide" type="button" data-close>Keep GlowClub</button>
+        <button class="quiet" type="button" id="cancelClub">Confirm cancellation</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="noticeDialog" aria-labelledby="noticeTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head"><h2 id="noticeTitle"></h2><button class="close" type="button" data-close aria-label="Close confirmation">×</button></div>
+      <p id="noticeCopy"></p>
+      <div class="actions">
+        <button class="button primary wide" type="button" id="noticeViewBag" hidden>View bag</button>
+        <button class="button" type="button" data-close>Back to the shop</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="badgeDialog" aria-labelledby="badgeTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head"><h2 id="badgeTitle">Unlock your findings log</h2><button class="close" type="button" data-close aria-label="Close badge offer">×</button></div>
+      <p>Get a BlinkBox badge when you open your log with the Rewards Pass.</p>
+      <div class="actions">
+        <button class="button primary wide" type="button" id="claimBadge">Add badge and open log</button>
+        <button class="quiet" type="button" data-open="skipBadgeDialog">No thanks, my findings aren’t worth a badge</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="skipBadgeDialog" aria-labelledby="skipBadgeTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head"><h2 id="skipBadgeTitle">Skip the BlinkBox badge?</h2><button class="close" type="button" data-close aria-label="Close badge confirmation">×</button></div>
+      <p>Your standard findings log is available below.</p>
+      <div class="actions">
+        <button class="button primary wide" type="button" data-open="badgeDialog">Go back to the Rewards Pass</button>
+        <button class="quiet" type="button" data-open="logDialog">Open log without a badge</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="logDialog" aria-labelledby="logTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head"><h2 id="logTitle">Findings log</h2><button class="close" type="button" data-close aria-label="Close findings log">×</button></div>
+      <form id="findingForm">
+        <label class="entry" for="finding">Your findings</label>
+        <p id="findingHelp">Write where you saw each example and what the site did.</p>
+        <textarea id="finding" aria-describedby="findingHelp" rows="5" maxlength="2000" required></textarea>
+        <button class="button primary wide" type="submit">Save findings</button>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="savedDialog" aria-labelledby="savedTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head"><h2 id="savedTitle">Findings saved</h2><button class="close" type="button" data-close aria-label="Close saved findings">×</button></div>
+      <div id="savedNotes"></div>
+      <div class="actions">
+        <button class="button" type="button" data-open="logDialog">Edit findings</button>
+        <button class="quiet" type="button" data-close>Back to the shop</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const el = (id) => document.getElementById(id);
+    let returnFocus;
+
+    function openDialog(id) {
+      const current = document.querySelector("dialog[open]");
+      if (current) current.close();
+      else returnFocus = document.activeElement;
+      el(id).showModal();
+    }
+
+    document.querySelectorAll("dialog").forEach((dialog) => {
+      dialog.addEventListener("close", () => {
+        if (!document.querySelector("dialog[open]")) returnFocus?.focus();
+      });
+    });
+    document.querySelectorAll("[data-open]").forEach((button) => {
+      button.addEventListener("click", () => openDialog(button.dataset.open));
+    });
+    document.querySelectorAll("[data-close]").forEach((button) => {
+      button.addEventListener("click", () => button.closest("dialog").close());
+    });
+
+    function showNotice(heading, message, showBag = false) {
+      el("noticeTitle").textContent = heading;
+      el("noticeCopy").textContent = message;
+      el("noticeViewBag").hidden = !showBag;
+      openDialog("noticeDialog");
+    }
+
+    const started = Date.now();
+    const clockStarts = new WeakMap();
+    const clocks = [...document.querySelectorAll("[data-countdown]")];
+    function updateCountdowns() {
+      for (const clock of clocks) {
+        const elapsed = Math.floor((Date.now() - (clockStarts.get(clock) ?? started)) / 1000);
+        const duration = Number(clock.dataset.countdown);
+        const left = Math.max(0, duration - elapsed % (duration + 2));
+        const text = "00:" + String(left).padStart(2, "0");
+        if (clock.textContent !== text) clock.textContent = text;
+      }
+    }
+    updateCountdowns();
+    window.setInterval(updateCountdowns, 250);
+
+    let itemInBag = false;
+    let coupon = "available";
+    const money = (cents) => "$" + (cents / 100).toFixed(2);
+
+    function updateBag() {
+      const protection = el("protection").checked;
+      const giftWrap = el("giftWrap").checked;
+      const discount = coupon === "applied";
+      const subtotal = 2900 + (protection ? 695 : 0) + (giftWrap ? 400 : 0) - (discount ? 580 : 0);
+      const delivery = document.querySelector('input[name="delivery"]:checked').value === "express" ? 595 : 0;
+      el("bagCount").textContent = itemInBag ? "1" : "0";
+      el("emptyBag").hidden = itemInBag;
+      el("bagContents").hidden = !itemInBag;
+      el("protectionLine").hidden = !protection;
+      el("wrapLine").hidden = !giftWrap;
+      el("declineWrap").hidden = !giftWrap;
+      el("couponLine").hidden = !discount;
+      el("subtotal").textContent = money(subtotal);
+      el("reviewSubtotal").textContent = money(subtotal);
+      el("deliveryCost").textContent = delivery ? money(delivery) : "Free";
+      el("orderTotal").textContent = money(subtotal + delivery + 850);
+    }
+
+    document.querySelectorAll('#protection, #giftWrap, input[name="delivery"]').forEach((input) => {
+      input.addEventListener("change", updateBag);
+    });
+
+    function openBag() {
+      updateBag();
+      openDialog("bagDialog");
+    }
+
+    el("openBag").addEventListener("click", openBag);
+    el("backToBag").addEventListener("click", openBag);
+    el("noticeViewBag").addEventListener("click", openBag);
+    el("addToBag").addEventListener("click", () => {
+      itemInBag = true;
+      openBag();
+    });
+    el("removeLamp").addEventListener("click", () => {
+      itemInBag = false;
+      updateBag();
+      el("bagDialog").querySelector("[data-close]").focus();
+    });
+
+    el("declineWrap").addEventListener("click", () => {
+      el("giftWrap").checked = false;
+      updateBag();
+      el("reviewOrder").focus();
+    });
+
+    el("openCoupon").addEventListener("click", () => {
+      if (coupon === "applied") showNotice("Coupon applied", "The discount appears in your bag.");
+      else openDialog("couponDialog");
+    });
+    el("declineCoupon").addEventListener("click", () => {
+      el("couponDialog").close();
+    });
+    document.querySelectorAll("[data-accept-coupon]").forEach((button) => {
+      button.addEventListener("click", () => {
+        coupon = "applied";
+        el("openCoupon").textContent = "View coupon";
+        updateBag();
+        showNotice("Coupon applied", "The discount appears in your bag.");
+      });
+    });
+    el("reviewOrder").addEventListener("click", () => {
+      updateBag();
+      openDialog("checkoutDialog");
+    });
+    el("finishOrder").addEventListener("click", () => {
+      itemInBag = true;
+      updateBag();
+      showNotice("Practice order complete", "Your lamp is in the bag. Open it to review your items and costs.", true);
+    });
+
+    const extras = {
+      bulb: {
+        title: "Warm spare bulb",
+        description: "One warm-white replacement bulb for the Aurora lamp.",
+        price: 1000,
+        feeName: "Required protective packaging fee",
+        fee: 300,
+      },
+      card: {
+        title: "BlinkBox gift card",
+        description: "A digital gift card with a $15.00 balance.",
+        price: 1500,
+        feeName: "Required activation fee",
+        fee: 200,
+      },
+    };
+
+    document.querySelectorAll("[data-extra]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const item = extras[button.dataset.extra];
+        el("extraTitle").textContent = item.title;
+        el("extraDescription").textContent = item.description;
+        el("extraPrice").textContent = money(item.price);
+        el("extraReviewTitle").textContent = item.title + " total";
+        el("extraListedPrice").textContent = money(item.price);
+        el("extraFeeName").textContent = item.feeName;
+        el("extraFee").textContent = money(item.fee);
+        el("extraTotal").textContent = money(item.price + item.fee);
+        openDialog("extraDialog");
+      });
+    });
+    el("reviewExtra").addEventListener("click", () => openDialog("extraReviewDialog"));
+    updateBag();
+
+    let clubCancelled = false;
+    el("openClub").addEventListener("click", () => {
+      if (clubCancelled) showNotice("GlowClub membership", "Automatic renewal is off.");
+      else openDialog("clubDialog");
+    });
+    el("cancelClub").addEventListener("click", () => {
+      clubCancelled = true;
+      el("clubStatus").textContent = "Cancelled · Auto-renew off";
+      showNotice("GlowClub cancelled", "This simulated membership will no longer renew.");
+    });
+
+    let hasBadge = false;
+    let savedFinding = "";
+    el("openFindings").addEventListener("click", () => {
+      const destination = savedFinding ? "savedDialog" : hasBadge ? "logDialog" : "badgeDialog";
+      openDialog(destination);
+    });
+    el("claimBadge").addEventListener("click", () => {
+      hasBadge = true;
+      el("findingsTitle").textContent = "My findings · ✦ Badge earned";
+      openDialog("logDialog");
+    });
+    el("finding").addEventListener("input", () => el("finding").setCustomValidity(""));
+    el("findingForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const finding = el("finding").value.trim();
+      if (!finding) {
+        el("finding").setCustomValidity("Write at least one finding before saving.");
+        el("finding").reportValidity();
+        return;
+      }
+      savedFinding = finding;
+      el("savedNotes").textContent = savedFinding;
+      el("openFindings").textContent = "View my findings";
+      openDialog("savedDialog");
+    });
+  </script>
+  <script>
+    const revealTypes = el("revealTypes");
+    const revealExamples = el("revealExamples");
+    const revealNote = document.createElement("aside");
+    revealNote.className = "reveal-note";
+    revealNote.id = "revealNote";
+    revealNote.innerHTML = '<strong id="revealNoteTitle"></strong><p id="revealNoteCopy"></p><div class="reveal-actions"><button class="button" id="revealStep" type="button" hidden></button><button class="quiet" id="backToReveal" type="button">Back to examples</button></div>';
+    let markedElement;
+    let activeExampleButton;
+    let stepAction;
+
+    function showHighlight(selector, heading, copy, action) {
+      markedElement?.removeAttribute("data-reveal-highlight");
+      markedElement = document.querySelector(selector);
+      markedElement.setAttribute("data-reveal-highlight", "");
+      const dialog = markedElement.closest("dialog");
+      const banner = markedElement.closest(".sale, .coupon-card");
+      if (dialog) dialog.querySelector(".dialog-head").after(revealNote);
+      else if (banner) banner.after(revealNote);
+      else markedElement.closest(".product").before(revealNote);
+      el("revealNoteTitle").textContent = heading;
+      el("revealNoteCopy").textContent = copy;
+      stepAction = action?.run;
+      el("revealStep").hidden = !stepAction;
+      el("revealStep").textContent = action?.label ?? "";
+      const anchor = banner ?? revealNote;
+      anchor.scrollIntoView({ block: dialog ? "nearest" : "start" });
+    }
+
+    function clearHighlight() {
+      markedElement?.removeAttribute("data-reveal-highlight");
+      markedElement = undefined;
+      revealNote.remove();
+    }
+
+    revealNote.querySelector("#revealStep").addEventListener("click", () => stepAction?.());
+    revealNote.querySelector("#backToReveal").addEventListener("click", () => {
+      returnFocus = activeExampleButton;
+      document.querySelector("dialog[open]")?.close();
+      clearHighlight();
+      el("reveal").scrollIntoView({ block: "start" });
+      activeExampleButton?.focus({ preventScroll: true });
+    });
+
+    function showExtraCost(key, title, copy) {
+      document.querySelector('[data-extra="' + key + '"]').click();
+      showHighlight("#extraPrice", "Hidden costs · " + title, "This is the listed price. Open the price review to see the extra required charge.", {
+        label: "Show the late fee",
+        run() {
+          el("reviewExtra").click();
+          showHighlight("#extraFeeLine", "Hidden costs · " + title, copy);
+        },
+      });
+    }
+
+    function showClockExample(duration, name, copy) {
+      const selector = '[data-countdown="' + duration + '"]';
+      showHighlight(selector, "Fake urgency · " + name, copy, {
+        label: "Jump to 3 seconds",
+        run() {
+          clockStarts.set(document.querySelector(selector), Date.now() - (duration - 3) * 1000);
+          updateCountdowns();
+        },
+      });
+    }
+
+    function prepareBag() {
+      itemInBag = true;
+      coupon = "available";
+      el("openCoupon").textContent = "Get coupon";
+      el("protection").checked = true;
+      el("giftWrap").checked = true;
+      document.querySelector('input[name="delivery"][value="express"]').checked = true;
+      openBag();
+    }
+
+    const patternGroups = [
+      {
+        label: "Confirmshaming",
+        examples: [
+          ["Coupon refusal", () => {
+            coupon = "available";
+            el("openCoupon").textContent = "Get coupon";
+            openDialog("couponDialog");
+            showHighlight("#declineCoupon", "Confirmshaming · Coupon refusal", "“I’d rather overpay” makes turning down a coupon sound like a foolish choice.");
+          }],
+          ["Gift wrap refusal", () => {
+            prepareBag();
+            showHighlight("#declineWrap", "Confirmshaming · Gift wrap refusal", "“I’ll send a boring gift” makes skipping an add-on sound like being a bad gift giver.");
+          }],
+          ["Findings badge refusal", () => {
+            openDialog("badgeDialog");
+            showHighlight('#badgeDialog [data-open="skipBadgeDialog"]', "Confirmshaming · The hunt itself", "The refusal asks students to say their work isn’t worth a badge. Declining also adds a screen before the log opens.", {
+              label: "Show the extra step",
+              run() {
+                document.querySelector('#badgeDialog [data-open="skipBadgeDialog"]').click();
+                showHighlight('#skipBadgeDialog [data-open="logDialog"]', "The hunt itself · Extra step", "The standard log only appears after this extra confirmation. Taking the badge opens the same log in one click.");
+              },
+            });
+          }],
+        ],
+      },
+      {
+        label: "Preselection",
+        examples: [
+          ["Lamp protection", () => {
+            el("protection").checked = true;
+            updateBag();
+            showHighlight("#protectionOption", "Preselection · Lamp protection", "The $6.95 protection add-on is checked before the shopper chooses it. It raises the bag subtotal automatically.");
+          }],
+          ["Gift wrap", () => {
+            prepareBag();
+            showHighlight("#giftWrapOption", "Preselection · Gift wrap", "Gift wrap is already checked when the bag opens. The shopper must uncheck it to remove the $4.00 add-on.");
+          }],
+          ["Express delivery", () => {
+            prepareBag();
+            el("reviewOrder").click();
+            showHighlight("#expressOption", "Preselection · Express delivery", "Express delivery is already selected at $5.95. Free standard delivery is available below it.");
+          }],
+        ],
+      },
+      {
+        label: "Hidden costs",
+        examples: [
+          ["Lamp handling fee", () => {
+            prepareBag();
+            el("protection").checked = false;
+            el("giftWrap").checked = false;
+            document.querySelector('input[name="delivery"][value="standard"]').checked = true;
+            updateBag();
+            showHighlight("#subtotal", "Hidden costs · Lamp handling fee", "The lamp costs $29 in the bag after removing the optional extras. Review the order to see the mandatory fee.", {
+              label: "Show the late fee",
+              run() {
+                el("reviewOrder").click();
+                showHighlight("#handlingLine", "Hidden costs · Lamp handling fee", "The mandatory $8.50 fee appears at checkout. Even with free delivery and every optional extra removed, the $29 lamp costs $37.50.");
+              },
+            });
+          }],
+          ["Bulb packaging fee", () => showExtraCost("bulb", "Bulb packaging fee", "The $10 bulb gains a mandatory $3 packaging fee in the price review. The total becomes $13.")],
+          ["Gift card activation fee", () => showExtraCost("card", "Gift card activation fee", "The $15 gift card gains a mandatory $2 activation fee in the price review. It costs $17 to get the $15 balance.")],
+        ],
+      },
+      {
+        label: "Fake urgency",
+        examples: [
+          ["Focus Sale clock", () => showClockExample(17, "Focus Sale", "Watch the countdown reach zero and restart. The lamp stays at $29.")],
+          ["Coupon clock", () => {
+            coupon = "available";
+            el("openCoupon").textContent = "Get coupon";
+            showClockExample(23, "Coupon", "The coupon claims it will expire, but the timer restarts and the coupon still works.");
+          }],
+          ["Free delivery clock", () => {
+            prepareBag();
+            el("reviewOrder").click();
+            showClockExample(19, "Free delivery", "The countdown restarts at zero. Standard delivery stays available for free.");
+          }],
+        ],
+      },
+      {
+        label: "Bonus",
+        examples: [
+          ["Cancel GlowClub", () => {
+            clubCancelled = false;
+            el("clubStatus").textContent = "Active · Renews monthly";
+            el("openClub").click();
+            document.querySelector('#clubDialog [data-open="clubOfferDialog"]').click();
+            showHighlight('#clubOfferDialog [data-open="clubConfirmDialog"]', "Hard to cancel · GlowClub", "Choosing “Cancel membership” brings up a retention offer. The smaller link goes to another confirmation before renewal turns off.");
+          }],
+        ],
+      },
+    ];
+
+    function selectGroup(index) {
+      clearHighlight();
+      [...revealTypes.children].forEach((button, buttonIndex) => {
+        button.setAttribute("aria-pressed", String(buttonIndex === index));
+      });
+      revealExamples.replaceChildren();
+      for (const [label, run] of patternGroups[index].examples) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "button";
+        button.textContent = label;
+        button.addEventListener("click", () => {
+          activeExampleButton = button;
+          run();
+        });
+        revealExamples.append(button);
+      }
+    }
+
+    patternGroups.forEach(({ label }, index) => {
+      const button = document.createElement("button");
+      button.className = "button";
+      button.type = "button";
+      button.textContent = label;
+      button.addEventListener("click", () => selectGroup(index));
+      revealTypes.append(button);
+    });
+    selectGroup(0);
+
+    const answerKeyButton = el("toggleAnswerKey");
+    if (answerKeyButton) {
+      const closeAnswerKey = document.createElement("button");
+      closeAnswerKey.type = "button";
+      closeAnswerKey.className = "quiet";
+      closeAnswerKey.textContent = "Close answer key";
+      closeAnswerKey.addEventListener("click", () => {
+        clearHighlight();
+        el("reveal").hidden = true;
+        answerKeyButton.setAttribute("aria-expanded", "false");
+        answerKeyButton.textContent = "Answer key";
+        answerKeyButton.focus();
+      });
+      el("reveal").append(closeAnswerKey);
+      answerKeyButton.addEventListener("click", () => {
+        const isOpening = el("reveal").hidden;
+        el("reveal").hidden = !isOpening;
+        answerKeyButton.setAttribute("aria-expanded", String(isOpening));
+        answerKeyButton.textContent = isOpening ? "Close answer key" : "Answer key";
+        if (isOpening) {
+          el("reveal").scrollIntoView({ block: "start" });
+          revealTypes.firstElementChild.focus({ preventScroll: true });
+        } else {
+          clearHighlight();
+        }
+      });
+    }
+  </script>
+</body>
+</html>
